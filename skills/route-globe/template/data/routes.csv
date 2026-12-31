@@ -1,0 +1,5 @@
+from,to,mode,km,source
+SIN,SFO,air,,Great circle
+SIN,FRA,air,,Great circle
+SIN,JNB,air,,Great circle
+SGSIN,INMAA,sea,,Hand-drawn example

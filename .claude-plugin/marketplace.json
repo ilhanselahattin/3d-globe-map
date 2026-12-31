@@ -1,0 +1,1 @@
+{"name": "route-globe", "owner": {"name": "route-globe authors"}, "plugins": [{"name": "route-globe", "source": "./", "description": "Routes and distances on an interactive 3D globe, with checked coordinates."}]}

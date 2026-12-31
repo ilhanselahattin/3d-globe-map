@@ -1,0 +1,5 @@
+node_modules/
+globe.html
+data.json
+points.geojson
+routes.geojson
