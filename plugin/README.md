@@ -1,0 +1,15 @@
+# globesmith
+
+Makes interactive 3D globes and world maps from your own data. Give Claude a table of places, routes or country values, and you get one HTML file that opens in any modern browser. It needs no API key, no account and no paid map service.
+
+The skill `3d-globe-map` finds missing city coordinates, calculates sea routes over water, checks the data for misplaced points, and builds the page in a dark or light design.
+
+Install it in Claude Code:
+
+```
+/plugin install globesmith --marketplace ilhanselahattin/3d-globe-map
+```
+
+Ask, for example: "Put our offices and flights on a 3D globe." Node 20 or later is needed to build the page.
+
+Hill shading, and streets if you turn them on, load from the internet. Everything else is in the file.

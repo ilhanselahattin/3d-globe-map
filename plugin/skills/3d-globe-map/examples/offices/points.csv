@@ -1,0 +1,7 @@
+id,name,type,country,lon,lat,value,text,url,year
+ist,Istanbul,office,TR,,,120,Head office. Opened first.,https://example.com,2015
+ldn,London,office,GB,,,80,,,2018
+ber,Berlin,client,DE,,,10,,,2018
+nyc,New York City,office,US,,,60,,,2020
+sgp,Singapore,client,SG,,,25,,,2022
+syd,Sydney,client,AU,,,8,,,2024

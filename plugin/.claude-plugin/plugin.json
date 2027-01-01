@@ -1,0 +1,24 @@
+{
+  "name": "globesmith",
+  "version": "2.0.0",
+  "description": "Interactive 3D globe and world maps from your own data: routes, places and country values in one free HTML file, with checked coordinates.",
+  "author": {
+    "name": "ilhanselahattin",
+    "url": "https://github.com/ilhanselahattin"
+  },
+  "homepage": "https://github.com/ilhanselahattin/3d-globe-map",
+  "repository": "https://github.com/ilhanselahattin/3d-globe-map",
+  "license": "MIT",
+  "keywords": [
+    "3d-globe",
+    "world-map",
+    "globe",
+    "map",
+    "routes",
+    "flow-map",
+    "choropleth",
+    "data-visualization",
+    "maplibre",
+    "geospatial"
+  ]
+}

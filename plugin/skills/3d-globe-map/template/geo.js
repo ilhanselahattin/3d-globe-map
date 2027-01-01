@@ -27,3 +27,13 @@ export function unwrap(c) {
   return out;
 }
 export const cumulative = c => c.reduce((s, p, i) => (s.push(i ? s[i - 1] + km(c[i - 1], p) : 0), s), []);
+// Routes that share a road or sea lane become one line with a count. Hundreds of stacked lines are unreadable and slow.
+export function network(routes) {
+  const seg = new Map(), next = new Map(), key = (a, b) => a < b ? a + '|' + b : b + '|' + a, link = (a, b) => (next.get(a) || next.set(a, new Set()).get(a)).add(b), out = [], done = new Set();
+  for (const r of routes) for (let i = 1; i < r.c.length; i++) { const a = r.c[i - 1].join(), b = r.c[i].join(), k = key(a, b); if (a === b) continue; const s = seg.get(k); if (!s) { seg.set(k, { n: 1, i: r.i, last: r.i }); link(a, b); link(b, a); } else if (s.last !== r.i) { s.n++; s.last = r.i; } }
+  const node = a => { const n = [...next.get(a)]; return n.length !== 2 || seg.get(key(a, n[0])).n !== seg.get(key(a, n[1])).n; };
+  const walk = (a, b) => { const s = seg.get(key(a, b)), path = [a, b]; done.add(key(a, b)); while (!node(b)) { const c = [...next.get(b)].find(q => q !== a); if (c == null || done.has(key(b, c))) break; done.add(key(b, c)); path.push(c); a = b; b = c; } out.push({ n: s.n, i: s.i, c: path.map(p => p.split(',').map(Number)) }); };
+  for (const a of next.keys()) if (node(a)) for (const b of next.get(a)) if (!done.has(key(a, b))) walk(a, b);
+  for (const k of seg.keys()) if (!done.has(k)) walk(...k.split('|'));
+  return out;
+}

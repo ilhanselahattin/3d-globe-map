@@ -1,0 +1,29 @@
+{
+  "title": "Our offices and where we fly",
+  "language": "en",
+  "theme": "light",
+  "distance": "mi",
+  "types": {
+    "office": {
+      "label": "Office",
+      "color": "#b8442b",
+      "icon": "office"
+    },
+    "client": {
+      "label": "Client",
+      "color": "#1d6fa5"
+    }
+  },
+  "modes": {
+    "flight": {
+      "label": "Flights",
+      "color": "#b8442b",
+      "arc": true
+    }
+  },
+  "pointUnit": "people",
+  "unit": "passenger",
+  "years": "until",
+  "sources": "Invented example. City centres: GeoNames. Flights are great circles.",
+  "routeUnit": "trips a year"
+}

@@ -1,0 +1,7 @@
+from,to,mode,value,year
+ist,ldn,flight,300,2018
+ist,ber,flight,120,2018
+ldn,nyc,flight,210,2020
+ist,sgp,flight,40,2022
+sgp,syd,flight,12,2024
+nyc,syd,flight,5,2024

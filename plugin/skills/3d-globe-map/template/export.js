@@ -1,7 +1,7 @@
 // data.json -> points.geojson and routes.geojson, which QGIS and other GIS programs open directly
 import fs from 'node:fs';
 import { greatCircle, unwrap, cumulative } from './geo.js';
-const d = JSON.parse(fs.readFileSync(process.argv[2] || 'data.json')), P = new Map(d.points.map(p => [p.id, p]));
+const d = JSON.parse(fs.readFileSync(process.argv[2] || 'data.json', 'utf8')), P = new Map(d.points.map(p => [p.id, p]));
 const save = (f, features) => { fs.writeFileSync(f, JSON.stringify({ type: 'FeatureCollection', features })); console.log(f, features.length); };
 // GeoJSON (RFC 7946) wants a line cut at the 180° meridian.
 function cut(c) {
@@ -17,7 +17,7 @@ function cut(c) {
   return out;
 }
 save('points.geojson', d.points.map(({ lon, lat, ...p }) => ({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: [lon, lat] } })));
-save('routes.geojson', d.routes.map(({ coords, ...r }) => {
+save('routes.geojson', d.routes.map(({ coords, made, ...r }) => {
   const a = P.get(r.from), b = P.get(r.to), c = unwrap(coords || greatCircle([a.lon, a.lat], [b.lon, b.lat]));
   return { type: 'Feature', properties: { ...r, from_name: a.name, to_name: b.name, km: Math.round((r.km ?? cumulative(c).at(-1)) * 10) / 10 }, geometry: { type: 'MultiLineString', coordinates: cut(c) } };
 }));

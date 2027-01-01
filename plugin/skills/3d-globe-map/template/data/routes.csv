@@ -1,0 +1,14 @@
+from,to,mode
+santos,hamburg,sea
+santos,trieste,sea
+santos,mersin,sea
+santos,newyork,sea
+cartagena,newyork,sea
+cartagena,hamburg,sea
+mombasa,trieste,sea
+mombasa,hamburg,sea
+hcmc,hamburg,sea
+hcmc,mersin,sea
+addis,tokyo,air
+addis,losangeles,air
+tokyo,losangeles,air

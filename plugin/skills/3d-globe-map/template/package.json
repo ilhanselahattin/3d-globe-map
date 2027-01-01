@@ -1,0 +1,21 @@
+{
+  "name": "3d-globe-map-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node convert.js && node locate.js && node sea.js",
+    "check": "node check.js",
+    "build": "node build.js",
+    "all": "npm run data && npm run check && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^6.0.1",
+    "all-the-cities": "^3.1.0",
+    "esbuild": "^0.28.0",
+    "i18n-iso-countries": "^7.14.0",
+    "maplibre-gl": "^6.23.1",
+    "searoute-js": "^0.1.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

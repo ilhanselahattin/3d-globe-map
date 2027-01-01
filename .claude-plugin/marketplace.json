@@ -1,1 +1,14 @@
-{"name": "route-globe", "owner": {"name": "route-globe authors"}, "plugins": [{"name": "route-globe", "source": "./", "description": "Routes and distances on an interactive 3D globe, with checked coordinates."}]}
+{
+  "name": "3d-globe-map",
+  "owner": {
+    "name": "ilhanselahattin"
+  },
+  "plugins": [
+    {
+      "name": "globesmith",
+      "source": "./plugin",
+      "description": "Interactive 3D globe and world maps from your own data: routes, places and country values in one free HTML file, with checked coordinates."
+    }
+  ],
+  "description": "Free skill for interactive 3D globes and world maps."
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Renewable electricity",
+  "language": "en",
+  "theme": "light",
+  "countries": {
+    "label": "Renewable share",
+    "unit": "%"
+  },
+  "sources": "Invented example values."
+}
