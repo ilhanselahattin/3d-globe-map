@@ -42,7 +42,9 @@ for (const r of d.routes) {
   if (r.km && Math.abs(r.km - len) / len > .05) warn.push(`${n}: stated ${r.km} km, line is ${len.toFixed(0)} km`);
   if ((r.km ?? len) < direct * .995) bad.push(`${n}: shorter than the straight line (${direct.toFixed(0)} km)`);
 }
-const areas = new Set(); for (const a of d.areas || []) { if (areas.has(a.id + '|' + a.year)) bad.push(`${name(a.id, 'en')} is in countries.csv twice`); areas.add(a.id + '|' + a.year); if (a.value == null) warn.push(`${name(a.id, 'en')}: no value`); }
+const areas = new Set(), called = id => d.regions?.find(f => f.properties.id === id)?.properties.name || name(id, 'en');
+for (const f of d.regions || []) for (const q of f.geometry.coordinates.flat(f.geometry.type === 'Polygon' ? 1 : 2)) if (!(Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90)) { bad.push(`${f.properties.name}: the shape is not in degrees (WGS84)`); break; }
+ for (const a of d.areas || []) { if (areas.has(a.id + '|' + a.year)) bad.push(`${called(a.id)} is in the table twice`); areas.add(a.id + '|' + a.year); if (a.value == null) warn.push(`${called(a.id)}: no value`); }
 warn.forEach(x => console.log('WARN ', x)); bad.forEach(x => console.log('ERROR', x));
-console.log(`${d.points.length} places, ${d.routes.length} routes, ${(d.areas || []).length} countries: ${bad.length} errors, ${warn.length} warnings`);
+console.log(`${d.points.length} places, ${d.routes.length} routes, ${(d.areas || []).length} countries or regions: ${bad.length} errors, ${warn.length} warnings`);
 process.exit(bad.length ? 1 : 0);

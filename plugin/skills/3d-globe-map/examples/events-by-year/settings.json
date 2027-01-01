@@ -1,0 +1,20 @@
+{
+  "title": "Earthquakes",
+  "types": {
+    "light": {
+      "label": "Under 6",
+      "color": "#ffb35c"
+    },
+    "strong": {
+      "label": "6 and over",
+      "color": "#ff4d4d"
+    }
+  },
+  "pointUnit": "magnitude",
+  "years": "exact",
+  "sources": "Invented example.",
+  "pointRange": [
+    4.5,
+    7.5
+  ]
+}

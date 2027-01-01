@@ -1,7 +1,7 @@
 {
   "name": "globesmith",
-  "version": "2.0.0",
-  "description": "Interactive 3D globe and world maps from your own data: routes, places and country values in one free HTML file, with checked coordinates.",
+  "version": "2.1.0",
+  "description": "Interactive 3D globe and world maps from your own data: routes, places, events, countries and regions in one free HTML file, with checked coordinates.",
   "author": {
     "name": "ilhanselahattin",
     "url": "https://github.com/ilhanselahattin"

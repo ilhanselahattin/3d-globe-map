@@ -1,19 +1,21 @@
 # 3D globe map: a free Claude skill
 
-Turn a table into an interactive 3D globe. You get one HTML file that opens in any modern browser. No API key, no account, no paid map service.
+Show your data on a globe that people can rotate, zoom and click. Turn a table into an interactive 3D globe. You get one HTML file that opens in any modern browser. No API key, no account, no paid map service.
 
 ![Trade routes on a dark globe](docs/routes.png)
 
-| Country values | Offices and flights |
-|---|---|
-| ![Countries coloured by value](docs/countries.png) | ![Offices and flights on a light globe](docs/offices.png) |
+| Country values | Offices and flights | Events by year |
+|---|---|---|
+| ![Countries coloured by value](docs/countries.png) | ![Offices and flights on a light globe](docs/offices.png) | ![Earthquakes as dots on a dark globe](docs/events.png) |
 
 - **Routes:** trade, shipping, flights, supply chains. Click a place to see where its routes go, and follow one along its way.
-- **Places:** offices, customers, trips, projects, with icons and sizes.
-- **Countries:** any number per country, with a legend and a year slider.
+- **Places and events:** offices, customers, trips, earthquakes, with icons and sizes. Thousands of points stay fast.
+- **Countries and regions:** any number per country, province or state, with a legend.
+- **Time:** a year slider with a play button.
+- **Your file as it is:** CSV or Excel. Common column names are recognised, and Claude converts the rest.
 - **Accurate:** misplaced, swapped and duplicate coordinates stop the build. Missing city coordinates are looked up. Sea routes go over water.
 - **Clear:** shared routes merge into one line, and a minimal dark or light design keeps the data in front.
-- **Yours:** search, data table, CSV download, GeoJSON for QGIS, any language, phone layout.
+- **Yours:** search, data table, CSV download, GeoJSON for QGIS, phone layout, country names in any language.
 
 The pictures show invented example data.
 
@@ -37,6 +39,8 @@ Then ask in your own words:
 - "Put the routes in ports.xlsx on a 3D globe."
 - "Make a 3D world map of our offices, in our colours."
 - "Show renewable energy by country on a globe, with a year slider."
+- "Here is a list of earthquakes. Make a globe I can play year by year."
+- "Colour the states of my GeoJSON by sales."
 
 ## Use it without an agent
 

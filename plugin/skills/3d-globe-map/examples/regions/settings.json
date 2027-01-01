@@ -1,0 +1,17 @@
+{
+  "title": "Sales by region",
+  "language": "en",
+  "theme": "light",
+  "countries": {
+    "label": "Sales",
+    "unit": "million"
+  },
+  "view": {
+    "center": [
+      34,
+      39
+    ],
+    "zoom": 4.6
+  },
+  "sources": "Invented example. The boxes stand in for real shapes."
+}
