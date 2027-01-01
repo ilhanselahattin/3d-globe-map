@@ -1,0 +1,57 @@
+{
+  "theme": "dark",
+  "colors": {
+    "sea": "#ffffff",
+    "land": "#ffffff",
+    "coast": "#111111",
+    "border": "#dddddd",
+    "grid": "#cccccc",
+    "text": "#111111",
+    "halo": "#ffffff",
+    "casing": "#ffffff",
+    "label": "#888888"
+  },
+  "look": {
+    "base": "light",
+    "panel": "none",
+    "surface": "dots",
+    "coast": false,
+    "borders": false,
+    "labels": false,
+    "ui": {
+      "space": "#ffffff",
+      "ink": "#111111",
+      "panel": "#ffffff",
+      "accent": "#111111"
+    }
+  },
+  "modes": {
+    "sea": {
+      "label": "Sea",
+      "color": "#ff7a1a",
+      "water": true
+    },
+    "air": {
+      "label": "Air",
+      "color": "#58b6ff",
+      "arc": true
+    }
+  },
+  "types": {
+    "port": {
+      "label": "Port",
+      "color": "#39ff6a",
+      "icon": "port"
+    },
+    "roaster": {
+      "label": "Roaster",
+      "color": "#d9f3ff",
+      "icon": "factory"
+    },
+    "airport": {
+      "label": "Airport",
+      "color": "#58b6ff",
+      "icon": "plane"
+    }
+  }
+}

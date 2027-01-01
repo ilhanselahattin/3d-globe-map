@@ -1,0 +1,35 @@
+{
+  "theme": "atlas",
+  "look": {
+    "lines": "dashed"
+  },
+  "modes": {
+    "sea": {
+      "label": "By sea",
+      "color": "#7c2f21",
+      "water": true
+    },
+    "air": {
+      "label": "By air",
+      "color": "#2f5a66",
+      "arc": true
+    }
+  },
+  "types": {
+    "port": {
+      "label": "Port",
+      "color": "#7c2f21",
+      "icon": "port"
+    },
+    "roaster": {
+      "label": "Roaster",
+      "color": "#8a6a1f",
+      "icon": "factory"
+    },
+    "airport": {
+      "label": "Airport",
+      "color": "#2f5a66",
+      "icon": "plane"
+    }
+  }
+}

@@ -17,8 +17,8 @@ export function layer(map, canvas) {
   const camera = m => { const r = [0, 1, 3].map(i => [m[i], m[4 + i], m[8 + i], -m[12 + i]]), col = i => r.map(x => x[i]), det = (x, y, z) => x[0] * (y[1] * z[2] - y[2] * z[1]) - x[1] * (y[0] * z[2] - y[2] * z[0]) + x[2] * (y[0] * z[1] - y[1] * z[0]), D = det(col(0), col(1), col(2)); return [det(col(3), col(1), col(2)) / D, det(col(0), col(3), col(2)) / D, det(col(0), col(1), col(3)) / D]; };
   const upload = () => {
     if (!gl) return; const out = [];
-    for (const { r, color, width, alpha } of items) { const c = hex(color), n = 64, pts = Array.from({ length: n + 1 }, (_, i) => at(r, r.len * i / n));
-      for (let i = 0; i < n; i++) { const p = pts[i], q = pts[i + 1], x = p.map((t, j) => 2 * q[j] - t), v = (a, b, s) => out.push(...a, ...b, s, width, ...c, alpha); v(p, q, 1); v(p, q, -1); v(q, x, 1); v(q, x, 1); v(p, q, -1); v(q, x, -1); } }
+    for (const { r, color, width, alpha, dash } of items) { const c = hex(color), n = 64, pts = Array.from({ length: n + 1 }, (_, i) => at(r, r.len * i / n));
+      for (let i = 0; i < n; i++) { if (dash && i % 4 > 1) continue; const p = pts[i], q = pts[i + 1], x = p.map((t, j) => 2 * q[j] - t), v = (a, b, s) => out.push(...a, ...b, s, width, ...c, alpha); v(p, q, 1); v(p, q, -1); v(q, x, 1); v(q, x, 1); v(p, q, -1); v(q, x, -1); } }
     count = out.length / 12; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
   };
   const spot = color => { if (!glow.has(color)) { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'), y = x.createRadialGradient(24, 24, 0, 24, 24, 24); [[0, '#fff'], [.14, '#fff'], [.24, color + 'cc'], [1, color + '00']].forEach(s => y.addColorStop(...s)); x.fillStyle = y; x.fillRect(0, 0, 48, 48); glow.set(color, c); } return glow.get(color); };

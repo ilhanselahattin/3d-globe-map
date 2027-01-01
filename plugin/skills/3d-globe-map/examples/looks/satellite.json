@@ -1,0 +1,35 @@
+{
+  "theme": "earth",
+  "look": {
+    "panel": "plain"
+  },
+  "modes": {
+    "sea": {
+      "label": "Sea",
+      "color": "#ff7a1a",
+      "water": true
+    },
+    "air": {
+      "label": "Air",
+      "color": "#58b6ff",
+      "arc": true
+    }
+  },
+  "types": {
+    "port": {
+      "label": "Port",
+      "color": "#39ff6a",
+      "icon": "port"
+    },
+    "roaster": {
+      "label": "Roaster",
+      "color": "#d9f3ff",
+      "icon": "factory"
+    },
+    "airport": {
+      "label": "Airport",
+      "color": "#58b6ff",
+      "icon": "plane"
+    }
+  }
+}

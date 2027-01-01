@@ -1,0 +1,27 @@
+{
+  "theme": "light",
+  "look": {
+    "points": "bar",
+    "side": "right",
+    "font": "Playfair Display",
+    "panel": "solid",
+    "radius": 6,
+    "ui": {
+      "ink": "#10222b",
+      "mut": "#5b6b73",
+      "panel": "#ffffff",
+      "accent": "#d1495b",
+      "space": "#dfe7e2"
+    }
+  },
+  "types": {
+    "light": {
+      "label": "Under 6",
+      "color": "#1f6f8b"
+    },
+    "strong": {
+      "label": "6 and over",
+      "color": "#d1495b"
+    }
+  }
+}

@@ -1,11 +1,11 @@
 ---
 name: 3d-globe-map
-description: Build an interactive 3D globe or 3D world map from the user's own data (CSV, Excel, GeoJSON or a list in the chat) as one free, self-contained HTML file with no API key and no paid map service. Use for a 3D globe, 3D earth, spinning globe, world map, route map, flow map, trade routes, shipping lanes, sea routes, flight map, supply chain map, travel map, office or customer map, data by country or region (choropleth), earthquakes or other events over time, or any request to show places, connections or values on a globe that people can rotate, zoom, click and follow. Checks coordinates, finds missing ones, calculates sea routes over water, and has a minimal dark or light design. Works in any language. Also use when someone asks for a dünya haritası, 3B dünya, rota haritası, mapa mundi 3D, globe terrestre 3D or 3D-Weltkarte.
+description: Build an interactive 3D globe or 3D world map from the user's own data (CSV, Excel, GeoJSON or a list in the chat) as one free, self-contained HTML file with no API key and no paid map service. Use for a 3D globe, 3D earth, spinning globe, world map, route map, flow map, trade routes, shipping lanes, sea routes, flight map, supply chain map, travel map, office or customer map, data by country or region (choropleth), earthquakes or other events over time, or any request to show places, connections or values on a globe that people can rotate, zoom, click and follow. Checks coordinates, finds missing ones, calculates sea routes over water, and takes its look from the user's description, brand or reference image (minimal, neon, vintage atlas, satellite, dotted, 3D bars). Works in any language. Also use when someone asks for a dünya haritası, 3B dünya, rota haritası, mapa mundi 3D, globe terrestre 3D or 3D-Weltkarte.
 ---
 
 # 3D globe map
 
-Turn a table into one HTML file with a 3D globe. The code in `template/` is finished and tested. Use it as it is, put the user's data in, and change settings. Write new code only for something the template cannot do.
+Turn a table into one HTML file with a 3D globe. The code in `template/` is a tested engine, not a fixed design. The user decides what the globe shows and how it looks. Most wishes are settings. Change the code for the rest.
 
 Everything here is free: no account, key, paid tiles or server. Never suggest a paid map service, unless the user asks for one.
 
@@ -26,13 +26,14 @@ A flat map is better when everything is in one city or country, or when people m
 
 ## Steps
 
-1. Read the user's data. Work out the question the globe answers, its language and who will look at it. If one of these is unclear, choose the most likely answer and say so. Ask only if there is no data and no topic.
+1. Read the user's data. Work out the question the globe answers, its language and who will look at it. Look for wishes about the look too: words, a brand, a link, a picture. If one of these is unclear, choose the most likely answer and say so. Ask only if there is no data and no topic.
 2. Copy `template/` to a new folder. Run `npm install` there (Node 20 or later).
 3. Replace the samples in `data/` with the user's data. It can be CSV files or one Excel file with sheets named `points`, `routes`, `countries` and `regions`. If their table has another form, rewrite it to these columns with a script, and check that no row got lost. Delete the files you do not use. Leave the user's originals as they are.
-4. Run `npm run all`. It converts the data, finds missing coordinates, calculates sea routes, checks everything and builds `globe.html`. It stops at errors. Fix the data, not the check.
-5. Compare the coordinates with a second source. See "Accuracy".
-6. Run `npm i --no-save playwright` and `node shots.js`, then look at every picture in `shots/`. See "Before you hand it over". Without a browser, say that you did not see the page.
-7. Give the user the file, what you corrected, what you could not verify, and which lines are illustrative.
+4. Set the look. See "Look".
+5. Run `npm run all`. It converts the data, finds missing coordinates, calculates sea routes, checks everything and builds `globe.html`. It stops at errors. Fix the data, not the check.
+6. Compare the coordinates with a second source. See "Accuracy".
+7. Run `npm i --no-save playwright` and `node shots.js`, then look at every picture in `shots/`. See "Before you hand it over". Without a browser, say that you did not see the page.
+8. Give the user the file, what you corrected, what you could not verify, and which lines are illustrative.
 
 ## Data
 
@@ -70,7 +71,7 @@ Where a route line comes from:
 
 Optional:
 
-- `theme`: `dark` or `light`. `colors` overrides single colours of `theme.js`, such as `{ "sea": "#0b1a2a" }`.
+- `theme`, `colors`, `look`: see "Look".
 - `language`: any code. Country names follow it. The buttons are in English and Turkish. For another language, translate the words of `text.js` into `text`.
 - `icon`: a name from `theme.js` (port, ship, truck, train, plane, capital, office, factory, home, star, camera, bolt, leaf, drop) or an SVG path on a 24 by 24 grid. Without one, the place is a dot.
 - `pointUnit`, `routeUnit`: units of `value`. `pointRange`: `[4.5, 8]` gives the values of the smallest and largest dot. Use it when values do not start near zero, such as magnitudes. `countries`, also used for regions: `{ "label", "unit", "breaks", "colors" }`. Without `breaks`, each colour gets about the same number of countries.
@@ -95,21 +96,53 @@ A wrong point looks convincing on a globe. Check before you style.
 
 ## Readable lines
 
-The template does this already. Keep it when you change something.
+The template does this already. Keep it in every look.
 
 - Routes that share a path become one line that gets wider, not a stack of lines.
-- Lines are crisp with a dark edge. No blurred glow, and the map under them stays quiet.
+- Lines are crisp and have an edge that separates them from the map. Use `glow` only if the user wants that look and there are few lines.
 - Many arcs are thin and faint at rest. Hover or click brings a place's own routes forward and fades the rest.
 - Give each mode one clearly different colour. Five modes are the most people can tell apart.
 - For thousands of points, use one or two colours and give `value` and `year`, so that people can filter.
 - With more than about 300 routes, group them or keep the largest, and say what you left out.
 
-## Design
+## Look
 
-The look is minimal: one glass card, thin type, plenty of space, colour only on the data. Change colours through settings to fit a brand. Do not add readouts, neon frames, grids of numbers or panels that nobody asked for. They make it look like a game.
+The look belongs to the user. Do not give everyone the same globe. Work in this order:
+
+1. **They showed a picture, page or brand.** Look at it and write down what makes it look like that: background, globe surface, line style, point style, colours (take the hex values), typeface, panel shape and position, and mood. Turn each into a setting below. Take the style, not someone's logo, name or protected artwork.
+2. **They described it in words.** Turn the words into the same list. "Like an old map" is paper colours, a serif typeface, dashed lines and sharp corners.
+3. **They said nothing about it.** Choose a look that fits the topic and the audience, and say that it can be changed. `dark` and `light` are safe starts, not the answer to everything.
+
+Build it, take the screenshots and compare them with the picture or the words, side by side. Fix what differs. If two looks are equally likely, build both. It takes a minute, and people choose more easily than they describe.
+
+Start from the nearest `theme` and override it:
+
+| `theme` | Look |
+|---|---|
+| `dark` | Quiet dark globe, glass panel |
+| `light` | Pale blue sea, daylight |
+| `atlas` | Paper, serif typeface, sharp corners |
+| `neon` | Dotted land, glowing lines |
+| `earth` | Satellite picture, stars |
+
+- `colors`: any colour of `theme.js`: `sea`, `land`, `coast`, `border`, `grid`, `label`, `text`, `halo`, `casing`, `none`, `scale`. The colours of lines and points are in `modes` and `types`.
+- `look.surface`: `plain`, `dots` (land as dots), `earth` or `night` (NASA pictures, run `npm i three-globe`), or the name of a 2:1 world picture in `data/`, such as `mars.jpg` or a hand-drawn map.
+- `look.tiles`: a tile URL with `{z}/{x}/{y}` for sharper imagery. `look.tilesZoom` is its last zoom level. Check that it is free for this use, needs no key, and is credited in `sources`.
+- `look.points`: `dot`, `glow` or `bar` (3D columns, height from `value`, scaled with `look.barHeight`).
+- `look.lines`: `solid`, `glow` or `dashed`. `look.lineWidth`: 1 is normal.
+- `look.panel`: `glass`, `solid`, `line`, `plain` or `none` (only the globe, for embedding). `look.side`: `left` or `right`. `look.radius`: corner radius in pixels.
+- `look.font`: any variable typeface of fontsource.org. Run `npm i @fontsource-variable/<name>`. `atlas` needs `cormorant-garamond`.
+- `look.ui`: `{ "ink", "mut", "panel", "accent", "space" }`, the panel colours and the background. `space` is a CSS background or `stars`.
+- `look.labels`: `upper`, `normal` or `false`. `look.grid`, `look.borders`, `look.coast`: `false` hides them. `look.atmosphere`: 0 to 1. `look.base`: `dark` or `light`, if you turn a theme around.
+- `data/style.css`: your own CSS, added last. Use it for the layout of the panel.
+
+When settings are not enough, edit the copy of the template: `index.html` for the layout, `style.css`, `app.js` for the map layers and the panel. Charts, a story with steps, a logo or another arrangement are all fine. Keep the data checks, and keep the globe itself MapLibre, so that zoom, clicks and labels go on working. If the user names another engine (Three.js, globe.gl, Cesium, React), use it, and take only the data steps and the accuracy rules from here.
+
+Whatever the look: text must be readable on its background (contrast of at least 4.5), lines must stand out from the surface, and colour must not be the only way to tell things apart.
 
 ## Before you hand it over
 
+- The look matches what the user asked for or showed. Say what differs.
 - First view: the whole globe is visible, and the places that matter face the viewer. If not, set `view`.
 - Place, route and follow: labels are readable, lines start and end at their places, numbers match the source.
 - Phone: nothing is cut off.

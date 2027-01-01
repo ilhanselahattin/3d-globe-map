@@ -8,7 +8,15 @@ import { words } from './text.js';
 
 ml.setWorkerUrl(URL.createObjectURL(new Blob([worker], { type: 'text/javascript' })));
 const $ = id => document.getElementById(id), read = id => JSON.parse($(id).textContent), D = read('data'), W = read('world');
-const lang = D.language || 'en', X = words(lang, D.text), theme = { ...themes[D.theme] || themes.dark, ...D.colors }, dark = D.theme !== 'light'; document.body.classList.toggle('light', !dark);
+const lang = D.language || 'en', X = words(lang, D.text), theme = { ...themes[D.theme] || themes.dark, ...D.colors }, dark = (D.look?.base || theme.base) !== 'light', look = { surface: 'plain', panel: 'glass', side: 'left', radius: 24, lines: 'solid', lineWidth: 1, points: 'dot', labels: 'upper', grid: true, borders: true, ...theme.look, ...D.look }, extra = read('extra');
+// --- look ---
+const root = document.body.style, ui = { ...theme.ui, ...D.look?.ui }, photo = !!extra.picture || !!look.tiles, css = (k, v) => v && root.setProperty(k, v), alpha = (c, a) => /^#[0-9a-f]{6}$/i.test(c) ? c + a : c;
+document.body.classList.toggle('light', !dark); document.body.classList.add(`p-${look.panel}`); document.body.classList.toggle('right', look.side === 'right'); document.body.classList.toggle('own', look.radius !== 24);
+css('--font', `'${extra.font}'`); css('--r', `${look.radius}px`);
+if (ui.ink) { css('--ink', ui.ink); css('--go-ink', ui.panel); css('--line', alpha(ui.ink, '26')); css('--soft', alpha(ui.ink, '12')); css('--hover', alpha(ui.ink, '2b')); } css('--mut', ui.mut); css('--solid', ui.panel); css('--glass', ui.panel && alpha(ui.panel, 'a8')); css('--go', ui.accent);
+if (ui.accent) { const n = [1, 3, 5].map(i => parseInt(ui.accent.slice(i, i + 2), 16)); css('--go-ink', n[0] * .3 + n[1] * .59 + n[2] * .11 > 140 ? '#111111' : '#ffffff'); }
+const starry = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1400; c.height = 1000; g.fillStyle = '#04060c'; g.fillRect(0, 0, 1400, 1000); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 900; i++) { g.globalAlpha = .15 + r() * .75; g.fillStyle = '#fff'; g.beginPath(); g.arc(r() * 1400, r() * 1000, .3 + r() ** 4 * 1.3, 0, 7); g.fill(); } return `#04060c url(${c.toDataURL()})`; };
+css('--space', ui.space === 'stars' ? starry() : ui.space);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 900, modes = D.modes || {}, types = D.types || {}, mile = D.distance === 'mi';
 const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d }), dist = km => fmt(mile ? km / 1.609344 : km), DU = mile ? 'mi' : 'km', showKm = D.distance !== false;
 const unit = (n, u) => `${fmt(n, 2)}${u ? ` ${u}` : ''}`, fallback = dark ? '#39ff6a' : '#0f7c8a', color = p => types[p.type]?.color || fallback;
@@ -36,45 +44,51 @@ const grid = []; for (let i = -180; i < 180; i += 15) grid.push(line(Array.from(
 // --- country values ---
 const values = D.areas.map(a => a.value).filter(v => v != null).sort((a, b) => a - b), steps = D.countries?.colors || theme.scale;
 const breaks = [...new Set(D.countries?.breaks || steps.slice(1).map((_, i) => values[Math.floor((i + 1) / steps.length * values.length)]))].filter(v => v != null && v > values[0]), shade = v => v == null ? theme.none : steps[Math.round(breaks.filter(b => v >= b).length * (steps.length - 1) / Math.max(1, breaks.length))];
-const byCountry = D.areas.some(a => !a.id.startsWith('r:')), fillColor = () => A.size || zones.length ? ['match', ['get', 'id'], ...[...new Set([...A.keys(), ...zones.map(f => f.id)])].flatMap(id => [id, shade(A.get(id)?.value)]), byCountry ? theme.none : theme.land] : theme.land;
+const byCountry = D.areas.some(a => !a.id.startsWith('r:')), fillColor = () => A.size || zones.length ? ['match', ['get', 'id'], ...[...new Set([...A.keys(), ...zones.map(f => f.id)])].flatMap(id => [id, shade(A.get(id)?.value)]), byCountry && !photo ? theme.none : theme.land] : theme.land;
 
 // --- map ---
-const z = (...s) => ['interpolate', ['linear'], ['zoom'], ...s], round = { 'line-cap': 'round', 'line-join': 'round' }, font = ['Outfit', 'system-ui'];
-const pad = () => phone() ? { top: 120, left: 76, right: 96, bottom: (S.run ? 120 : $('panel').offsetHeight) + 30 } : { top: 96, bottom: 96, left: 424, right: 110 };
+const z = (...s) => ['interpolate', ['linear'], ['zoom'], ...s], round = { 'line-cap': 'round', 'line-join': 'round' }, font = [extra.font, 'system-ui'];
+const pad = () => phone() ? { top: 120, left: 76, right: 96, bottom: (S.run ? 120 : $('panel').offsetHeight) + 30 } : (look.panel === 'none' ? { top: 60, bottom: 60, left: 70, right: 70 } : look.side === 'right' ? { top: 96, bottom: 96, left: 110, right: 424 } : { top: 96, bottom: 96, left: 424, right: 110 });
 // The globe grows by 1/cos(latitude) at the same zoom, so the zoom that shows all of it depends on the centre
 const globeZoom = (lat = map.getCenter().lat) => { const p = pad(); return Math.max(0, Math.log2(Math.min(innerWidth - (phone() ? 90 : p.left + p.right), innerHeight - p.top - p.bottom) * Math.PI * 1.16 * Math.cos(lat * Math.PI / 180) / 512)); };
-const big = D.points.map(p => Math.abs(p.value ?? 0)).reduce((a, b) => Math.max(a, b), 0), busy = new Map(); for (const r of R) for (const id of [r.from, r.to]) busy.set(id, (busy.get(id) || 0) + 1);
+const spikes = look.points === 'bar', big = D.points.map(p => Math.abs(p.value ?? 0)).reduce((a, b) => Math.max(a, b), 0), busy = new Map(); for (const r of R) for (const id of [r.from, r.to]) busy.set(id, (busy.get(id) || 0) + 1);
 const [low, high] = D.pointRange || [0, big], shown1 = D.years === 'exact' ? D.points.reduce((m, p) => (m[p.year] = (m[p.year] || 0) + 1, m), {}) : { all: D.points.length }, crowd = Math.max(0, ...Object.values(shown1)), small = crowd > 3000 ? .6 : crowd > 800 ? .8 : 1; // many dots at once get smaller
 const weight = p => big ? Math.sqrt(Math.max(0, Math.min(1, (Math.abs(p.value ?? 0) - low) / (high - low || 1)))) * 4 : Math.min(3, Math.sqrt(busy.get(p.id) || 1) * .6);
-const many = k => ['*', k, ['+', 1, ['*', .24, ['log2', ['get', 'n']]]]], hasIcon = p => !!types[p.type]?.icon;
+const many = k => ['*', k * look.lineWidth, ['+', 1, ['*', .24, ['log2', ['get', 'n']]]]], hasIcon = p => !!types[p.type]?.icon;
 const streets = D.streets && { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: 'OpenFreeMap © OpenMapTiles, data from OpenStreetMap' } };
 const osm = (id, l, type, paint, filter, minzoom) => ({ id, type, source: 'osm', 'source-layer': l, minzoom, paint, ...(filter ? { filter } : {}), ...(type === 'line' ? { layout: round } : {}) }), cls = (...c) => ['in', ['get', 'class'], ['literal', c]];
 const map = new ml.Map({
   container: 'map', center: D.view?.center || [10, 25], zoom: globeZoom(D.view?.center?.[1] ?? 25), minZoom: 0, maxZoom: D.streets ? 16 : 11, maxPitch: 70, attributionControl: false, fadeDuration: 80, pixelRatio: Math.min(devicePixelRatio || 1, 2), canvasContextAttributes: { antialias: true },
   style: {
     version: 8, projection: { type: 'vertical-perspective' }, // 'globe' turns flat when you zoom in
-    sky: { 'atmosphere-blend': z(0, dark ? .55 : .2, 5, 0) },
+    sky: { 'atmosphere-blend': z(0, look.atmosphere ?? (dark ? .55 : .2), 5, 0) },
     sources: {
       land: { type: 'geojson', data: land, tolerance: .2 }, coast: { type: 'geojson', data: coast, tolerance: .2 }, border: { type: 'geojson', data: border, tolerance: .2 }, labels: { type: 'geojson', data: labels }, grid: { type: 'geojson', data: fc(grid) },
+      ...(look.tiles ? { photo: { type: 'raster', tiles: [look.tiles], tileSize: 256, maxzoom: look.tilesZoom || 8 } } : extra.picture ? { photo: { type: 'raster', tiles: ['surface://{z}/{x}/{y}'], tileSize: 512, maxzoom: 3 } } : {}), dots: { type: 'geojson', data: fc(extra.dots ? [{ type: 'Feature', properties: {}, geometry: { type: 'MultiPoint', coordinates: Array.from({ length: extra.dots.length / 2 }, (_, i) => extra.dots.slice(i * 2, i * 2 + 2)) } }] : []) }, bars: { type: 'geojson', data: fc([]) },
       relief: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 }, ...streets,
       net: { type: 'geojson', data: fc([]), tolerance: .2 }, sel: { type: 'geojson', data: fc([]), tolerance: .1 }, pts: { type: 'geojson', data: fc([]) }, top: { type: 'geojson', data: fc([]) }
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': theme.sea } },
-      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': theme.land, 'fill-antialias': false } },
-      ...(D.relief === false ? [] : [{ id: 'relief', type: 'hillshade', source: 'relief', paint: { 'hillshade-exaggeration': z(0, .2, 6, .4, 12, .25), 'hillshade-shadow-color': theme.shade, 'hillshade-highlight-color': theme.light, 'hillshade-accent-color': theme.shade } }]),
-      { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': theme.grid, 'line-opacity': z(1, .16, 6, 0), 'line-width': .6 } },
+      ...(photo ? [{ id: 'photo', type: 'raster', source: 'photo', paint: { 'raster-fade-duration': 0 } }] : []),
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': theme.land, 'fill-antialias': false, ...(photo ? { 'fill-opacity': ['case', ['in', ['get', 'id'], ['literal', [...new Set(D.areas.map(a => a.id))]]], .78, 0] } : {}) } },
+      ...(extra.dots ? [{ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-color': theme.coast, 'circle-radius': z(1, .8, 4, 2.6, 8, 6), 'circle-opacity': z(1, .75, 6, .5, 9, 0) } }] : []),
+      ...(D.relief === false || photo ? [] : [{ id: 'relief', type: 'hillshade', source: 'relief', paint: { 'hillshade-exaggeration': z(0, .2, 6, .4, 12, .25), 'hillshade-shadow-color': theme.shade, 'hillshade-highlight-color': theme.light, 'hillshade-accent-color': theme.shade } }]),
+      ...(!look.grid ? [] : [{ id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': theme.grid, 'line-opacity': z(1, .16, 6, 0), 'line-width': .6 } }]),
       ...(D.streets ? [osm('o-water', 'water', 'fill', { 'fill-color': theme.sea }, null, 8), osm('o-build', 'building', 'fill', { 'fill-color': theme.building }, null, 13), osm('o-small', 'transportation', 'line', { 'line-color': theme.road, 'line-opacity': .6, 'line-width': z(12, .4, 16, 3) }, cls('minor', 'service', 'tertiary'), 12), osm('o-main', 'transportation', 'line', { 'line-color': theme.road, 'line-width': z(7, .4, 16, 6) }, cls('motorway', 'trunk', 'primary', 'secondary'), 7)] : []),
-      { id: 'border', type: 'line', source: 'border', paint: { 'line-color': theme.border, 'line-opacity': .7, 'line-width': z(1, .3, 6, 1, 12, 1.6) } },
+      ...(!look.borders ? [] : [{ id: 'border', type: 'line', source: 'border', paint: { 'line-color': theme.border, 'line-opacity': .7, 'line-width': z(1, .3, 6, 1, 12, 1.6) } }]),
       ...(zones.length ? [{ id: 'zone-line', type: 'line', source: 'land', filter: ['in', 'r:', ['get', 'id']], paint: { 'line-color': theme.casing, 'line-opacity': .6, 'line-width': z(2, .2, 6, .8, 10, 1.4) } }] : []),
-      { id: 'coast', type: 'line', source: 'coast', ...(D.streets ? { maxzoom: 9 } : {}), paint: { 'line-color': theme.coast, 'line-width': z(1, .4, 6, .9, 12, 1.4) } },
+      ...(look.coast === false || (photo && look.coast !== true) ? [] : [{ id: 'coast', type: 'line', source: 'coast', ...(D.streets ? { maxzoom: 9 } : {}), paint: { 'line-color': theme.coast, 'line-width': z(1, .4, 6, .9, 12, 1.4) } }]),
       { id: 'area-line', type: 'line', source: 'land', filter: ['==', ['get', 'id'], '?'], paint: { 'line-color': theme.text, 'line-width': 1.6 } },
-      { id: 'labels', type: 'symbol', source: 'labels', maxzoom: 7.5, filter: ['>', ['get', 'size'], ['*', ['-', 1, ['get', 'v']], ['step', ['zoom'], 25, 3, 6, 4, 1, 5.5, 0]]], layout: { 'text-field': ['upcase', ['get', 'name']], 'text-font': font, 'text-size': z(1.5, 9, 6, 15), 'text-letter-spacing': .18, 'text-max-width': 8, 'symbol-sort-key': ['-', ['*', -1e5, ['get', 'v']], ['get', 'size']], 'text-padding': 10 }, paint: { 'text-color': ['case', ['==', ['get', 'v'], 1], theme.text, theme.label], 'text-opacity': z(1.8, 0, 2.4, ['case', ['==', ['get', 'v'], 1], 1, .75]), 'text-halo-color': theme.halo, 'text-halo-width': 1 } },
+      ...(!look.labels ? [] : [{ id: 'labels', type: 'symbol', source: 'labels', maxzoom: 7.5, filter: ['>', ['get', 'size'], ['*', ['-', 1, ['get', 'v']], ['step', ['zoom'], 25, 3, 6, 4, 1, 5.5, 0]]], layout: { 'text-field': look.labels === 'normal' ? ['get', 'name'] : ['upcase', ['get', 'name']], 'text-font': font, 'text-size': z(1.5, 9, 6, 15), 'text-letter-spacing': look.labels === 'normal' ? .02 : .18, 'text-max-width': 8, 'symbol-sort-key': ['-', ['*', -1e5, ['get', 'v']], ['get', 'size']], 'text-padding': 10 }, paint: { 'text-color': ['case', ['==', ['get', 'v'], 1], theme.text, theme.label], 'text-opacity': z(1.8, 0, 2.4, ['case', ['==', ['get', 'v'], 1], 1, .75]), 'text-halo-color': theme.halo, 'text-halo-width': 1 } }]),
       { id: 'net-case', type: 'line', source: 'net', layout: round, paint: { 'line-color': theme.casing, 'line-width': z(1, many(2.4), 4, many(2.9), 10, many(5)) } },
-      { id: 'net', type: 'line', source: 'net', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': z(1, many(1.05), 4, many(1.2), 10, many(2.4)) } },
+      ...(look.lines === 'glow' ? [{ id: 'net-glow', type: 'line', source: 'net', layout: round, paint: { 'line-color': ['get', 'color'], 'line-opacity': .35, 'line-blur': 6, 'line-width': z(1, many(5), 6, many(11)) } }] : []),
+      { id: 'net', type: 'line', source: 'net', layout: round, paint: { ...(look.lines === 'dashed' ? { 'line-dasharray': [1.6, 2.2] } : {}), 'line-color': ['get', 'color'], 'line-width': z(1, many(1.05), 4, many(1.2), 10, many(2.4)) } },
       { id: 'sel-case', type: 'line', source: 'sel', layout: round, paint: { 'line-color': theme.casing, 'line-width': z(1, 3.4, 6, 6, 12, 9) } },
       { id: 'sel', type: 'line', source: 'sel', layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': z(1, 1.6, 6, 3, 12, 5.5) } },
-      { id: 'dot', type: 'circle', source: 'pts', paint: { 'circle-radius': z(1, ['*', small, ['+', 1.8, ['get', 'w']]], 5, ['*', small, ['+', 3.4, ['*', 1.8, ['get', 'w']]]], 10, ['+', 6, ['*', 2, ['get', 'w']]]), 'circle-color': ['get', 'color'], 'circle-opacity': big ? .8 : 1, 'circle-stroke-color': theme.halo, 'circle-stroke-width': small } },
+      ...(spikes ? [{ id: 'bars', type: 'fill-extrusion', source: 'bars', paint: { 'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': .95 } }] : []),
+      ...(look.points === 'glow' ? [{ id: 'dot-glow', type: 'circle', source: 'pts', paint: { 'circle-radius': z(1, ['+', 5, ['*', 3, ['get', 'w']]], 6, ['+', 14, ['*', 5, ['get', 'w']]]), 'circle-color': ['get', 'color'], 'circle-opacity': .4, 'circle-blur': 1 } }] : []),
+      { id: 'dot', type: 'circle', source: 'pts', ...(spikes ? { minzoom: 23 } : {}), paint: { 'circle-radius': z(1, ['*', small, ['+', 1.8, ['get', 'w']]], 5, ['*', small, ['+', 3.4, ['*', 1.8, ['get', 'w']]]], 10, ['+', 6, ['*', 2, ['get', 'w']]]), 'circle-color': ['get', 'color'], 'circle-opacity': big ? .8 : 1, 'circle-stroke-color': theme.halo, 'circle-stroke-width': small } },
       { id: 'name', type: 'symbol', source: 'pts', minzoom: 2.2, layout: { 'icon-image': ['step', ['zoom'], '', 4.6, ['get', 'icon']], 'icon-size': z(4.6, .5, 8, .66), 'icon-optional': false, 'text-field': ['get', 'name'], 'text-font': font, 'text-size': z(2.2, 12.5, 8, 16), 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': ['+', .8, ['*', .2, ['get', 'w']]], 'text-justify': 'auto', 'text-optional': true, 'symbol-sort-key': ['-', 0, ['get', 'w']], 'text-padding': 3 }, paint: { 'text-color': theme.text, 'text-halo-color': theme.halo, 'text-halo-width': 1.5 } },
       { id: 'top-dot', type: 'circle', source: 'top', paint: { 'circle-radius': ['case', ['get', 'main'], 7, 5], 'circle-color': ['get', 'color'], 'circle-stroke-color': theme.text, 'circle-stroke-width': ['case', ['get', 'main'], 2.5, 1] } },
       { id: 'top', type: 'symbol', source: 'top', layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['case', ['get', 'main'], .8, .55], 'icon-allow-overlap': true, 'text-field': ['get', 'name'], 'text-font': font, 'text-size': ['case', ['get', 'main'], 18, 13.5], 'text-variable-anchor': ['right', 'left', 'top', 'bottom'], 'text-radial-offset': 1.25, 'text-justify': 'auto', 'text-optional': true, 'symbol-sort-key': ['case', ['get', 'main'], 0, 1] }, paint: { 'text-color': theme.text, 'text-halo-color': theme.halo, 'text-halo-width': 1.7 } }
@@ -83,6 +97,9 @@ const map = new ml.Map({
 });
 function icon(t) { const s = 96, c = document.createElement('canvas'), k = types[t], g = c.getContext('2d'); c.width = c.height = s; g.beginPath(); g.arc(48, 48, 30, 0, 7); g.fillStyle = dark ? '#0a1011' : '#fff'; g.fill(); g.lineWidth = 3.6; g.strokeStyle = k.color; g.stroke(); g.translate(29.5, 29.5); g.scale(1.54, 1.54); g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(icons[k.icon] || k.icon)); return c; }
 map.setMissingStyleImageResolver(async id => { if (types[id]?.icon && !map.hasImage(id)) map.addImage(id, icon(id).getContext('2d').getImageData(0, 0, 96, 96), { pixelRatio: 1.5 }); });
+// A flat picture of the planet becomes Mercator tiles in the browser, so it needs no tile server
+if (extra.picture) { const img = new Image(), ok = new Promise((y, n) => { img.onload = y; img.onerror = () => n(new Error('surface picture')); }); img.src = extra.picture;
+  ml.addProtocol('surface', async ({ url }) => { await ok; const [zz, x, y] = url.slice(10).split('/').map(Number), n = 2 ** zz, c = new OffscreenCanvas(512, 512), g = c.getContext('2d'), lat = t => Math.atan(Math.sinh(Math.PI * (1 - 2 * t))) * 180 / Math.PI, at = t => (90 - lat(t)) / 180 * img.height; for (let i = 0; i < 512; i++) { const a = at((y + i / 512) / n), b = at((y + (i + 1) / 512) / n); g.drawImage(img, x / n * img.width, a, img.width / n, Math.max(.5, b - a), 0, i, 512, 1.5); } return { data: await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer() }; }); }
 $('lights').dataset.glow = dark ? '1' : ''; const arcs = arcLayer(map, $('lights'));
 
 // Fits by real screen position, because cameraForBounds is wrong for wide areas on a tilted globe
@@ -106,10 +123,12 @@ function draw() {
   // Many raised arcs hide the map, so at rest they get thinner and fainter as their number grows
   const n = all.filter(r => r.arc).length, rest = Math.max(.14, Math.min(.8, 7 / Math.sqrt(n * 20 + 1))), arcItems = all.filter(r => r.arc && !(sel && sel.includes(r))).map(r => ({ r, color: modes[r.mode].color, width: n > 60 ? .9 : 1.3, alpha: sel ? .03 : S.mode ? (r.mode === S.mode ? .7 : .04) : rest })).concat((sel || []).filter(r => r.arc).flatMap(r => [{ r, color: modes[r.mode].color, width: 5, alpha: .18 }, { r, color: modes[r.mode].color, width: 2, alpha: 1 }]));
   const pool = sel || all, many = D.motion === false ? 0 : S.route ? 3 : Math.min(sel ? 24 : 60, pool.length * (sel ? 2 : 1)), lit = Array.from({ length: pool.length ? many : 0 }, (_, i) => { const r = pool[Math.floor(i * pool.length / many) % pool.length]; return { r, d: r.len * ((i * .618) % 1), v: .8 + (i % 5) * .1, color: modes[r.mode].color }; });
-  arcs.set(arcItems, lit);
+  const wide = l => l.flatMap(q => [...(look.lines === 'glow' ? [{ ...q, width: q.width * 4, alpha: q.alpha * .22 }] : []), { ...q, width: q.width * look.lineWidth, dash: look.lines === 'dashed' }]);
+  arcs.set(wide(arcItems), lit);
   const ends = new Map((sel || []).flatMap(r => [[r.from, r], [r.to, r]])), id = S.place || S.hover; if (id && !ends.size) ends.set(id, null);
   const prop = (p, more) => ({ id: p.id, name: p.name, color: color(p), w: weight(p), icon: hasIcon(p) ? p.type : '', ...more }), seen = p => inYear(p) && (!types[p.type] || ty[p.type]);
-  map.getSource('pts').setData(fc(D.points.filter(p => seen(p) && !ends.has(p.id)).map(p => point([p.lon, p.lat], prop(p))))); map.setPaintProperty('dot', 'circle-opacity', dim ? .4 : big ? .8 : 1); map.setLayoutProperty('name', 'visibility', dim ? 'none' : 'visible');
+  map.getSource('pts').setData(fc(D.points.filter(p => seen(p) && !ends.has(p.id)).map(p => point([p.lon, p.lat], prop(p))))); if (spikes) { const half = Math.max(.12, Math.min(.9, 9 / Math.sqrt(crowd))), tall = (look.barHeight ?? 1) * 9e5; map.getSource('bars').setData(fc(D.points.filter(p => inYear(p) && (!types[p.type] || ty[p.type])).map(p => { const x = half / Math.max(.2, Math.cos(p.lat * Math.PI / 180)), y = half; return { type: 'Feature', properties: { id: p.id, color: color(p), h: 2e4 + (big ? Math.max(0, Math.min(1, (Math.abs(p.value ?? 0) - low) / (high - low || 1))) : .3) * tall }, geometry: { type: 'Polygon', coordinates: [[[p.lon - x, p.lat - y], [p.lon + x, p.lat - y], [p.lon + x, p.lat + y], [p.lon - x, p.lat + y], [p.lon - x, p.lat - y]]] } }; }))); map.setPaintProperty('bars', 'fill-extrusion-opacity', dim ? .45 : .95); }
+  map.setPaintProperty('dot', 'circle-opacity', dim ? .4 : big ? .8 : 1); map.setLayoutProperty('name', 'visibility', dim ? 'none' : 'visible');
   map.getSource('top').setData(fc([...ends].map(([k, r]) => { const p = P.get(k), main = !!S.route || k === id; return point([p.lon, p.lat], prop(p, { main, name: main || !r || !showKm ? p.name : `${p.name}\n${dist(r.km)} ${DU}` })); })));
   map.setPaintProperty('land', 'fill-color', fillColor()); map.setFilter('area-line', ['==', ['get', 'id'], S.area || '?']);
 }
@@ -139,7 +158,7 @@ function bars() {
 }
 const clear = () => { stop(); Object.assign(S, { place: null, route: null, area: null, hover: null, mode: null }); clearTimeout(wait); $('tip').hidden = true; };
 const refresh = () => { draw(); panel(); };
-function place(id) { clear(); S.place = id; const p = P.get(id); if (!of(id).length) for (const r of R) if (r.from === id || r.to === id) on[r.mode] = true; bars(); refresh(); const rs = of(id); go(rs.length ? camera([[p.lon, p.lat], ...rs.flatMap(r => some(r.c, 20))]) : { center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 5), padding: pad() }); }
+function place(id) { clear(); S.place = id; const p = P.get(id); if (!of(id).length) for (const r of R) if (r.from === id || r.to === id) on[r.mode] = true; bars(); refresh(); const rs = of(id); go(rs.length ? camera([[p.lon, p.lat], ...rs.flatMap(r => some(r.c, 20))]) : { center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), spikes ? 3.4 : 5), pitch: spikes ? 50 : 0, padding: pad() }); }
 function route(r) { const from = S.place && (r.from === S.place || r.to === S.place) ? S.place : r.from; clear(); S.place = from; S.route = r; on[r.mode] = true; bars(); refresh(); go(camera(some(r.c, 40), phone() ? 0 : 20)); }
 function country(id) { clear(); S.area = id; refresh(); const c = centres.get(id); if (c) go({ center: c.c, zoom: Math.max(globeZoom(), Math.min(5, 5.6 - Math.log2(Math.sqrt(c.size) + 1) * .7)), pitch: 0, padding: pad() }); }
 function back() { if (S.route) { const id = S.place; return place(id); } clear(); refresh(); overview(); }
@@ -172,7 +191,7 @@ $('csv').onclick = () => { const s = sets[$('which').value], semi = (1.5).toLoca
 
 // --- pointer ---
 let wait; const tip = $('tip');
-const near = p => { let best = null, max = 20; if (!arcs.ready) return null; const shown = picked(), ids = shown && new Set(shown.flatMap(r => [r.from, r.to])); for (const q of D.points) { if (!inYear(q) || (types[q.type] && !ty[q.type] && !ids?.has(q.id))) continue; const v = vec([q.lon, q.lat]); if (!arcs.visible(v)) continue; const s = arcs.project(v), d = Math.hypot(s[0] - p.x, s[1] - p.y) - (ids?.has(q.id) ? 5 : 0); if (d < max) { max = d; best = q; } } return best; };
+const near = p => { let best = null, max = 20; if (!arcs.ready) return null; if (spikes) { const f = map.queryRenderedFeatures(p, { layers: ['bars'] })[0]; if (f) return P.get(f.properties.id); } const shown = picked(), ids = shown && new Set(shown.flatMap(r => [r.from, r.to])); for (const q of D.points) { if (!inYear(q) || (types[q.type] && !ty[q.type] && !ids?.has(q.id))) continue; const v = vec([q.lon, q.lat]); if (!arcs.visible(v)) continue; const s = arcs.project(v), d = Math.hypot(s[0] - p.x, s[1] - p.y) - (ids?.has(q.id) ? 5 : 0); if (d < max) { max = d; best = q; } } return best; };
 const lineAt = p => { const q = map.queryRenderedFeatures([[p.x - 6, p.y - 6], [p.x + 6, p.y + 6]], { layers: [S.place ? 'sel' : 'net'] })[0]; return q ? R[q.properties.i] : arcs.hit(p); };
 const areaAt = p => A.size ? map.queryRenderedFeatures(p, { layers: ['land'] })[0]?.properties.id : null;
 map.on('click', e => { if (S.run) return; const p = near(e.point); if (p) { const r = S.place && !S.route && p.id !== S.place && of(S.place).find(r => r.from === p.id || r.to === p.id); return r ? route(r) : place(p.id); } const l = !S.route && lineAt(e.point); if (l && (l.arc || S.place || D.routes.length < 40)) return route(l); if (l) return place(l.from); const a = areaAt(e.point); if (a) country(a); });
@@ -190,7 +209,7 @@ $('back').onclick = back; $('in').onclick = () => S.run ? S.run.z += .6 : map.zo
 let moving = !still; const motion = () => { arcs.move(moving); $('motion').setAttribute('aria-pressed', !moving); }; $('motion').onclick = () => { moving = !moving; motion(); }; motion();
 const seat = () => { for (const id of ['types', 'scale']) { const h = phone() ? $('panel') : document.body; if ($(id).parentNode !== h) h.append($(id)); } }; seat(); addEventListener('resize', seat);
 map.on('error', e => { if (e.sourceId === 'relief') { if (map.getLayer('relief')) map.setLayoutProperty('relief', 'visibility', 'none'); } else if (e.sourceId !== 'osm') console.error(e.error); }); // offline: no relief, no streets
-const fonts = document.fonts.load('14px Outfit', 'İğşABC').catch(() => { });
+const fonts = document.fonts.load(`14px '${extra.font}'`, 'İğşABC').catch(() => { });
 map.once('style.load', async () => { await fonts; map.addLayer(arcs.layer, 'dot'); map.setPadding(pad()); bars(); refresh(); overview(0);
   const t = performance.now(), show = () => ['land', 'coast', 'net', 'pts'].every(k => map.isSourceLoaded(k)) || performance.now() - t > 6000 ? document.body.classList.add('ready') : setTimeout(show, 60); show(); }); // not 'load', which waits for every tile
 window.globe = { map, R, P, S, A, place, route, country, follow, arcs, vec, overview, all: globe };
