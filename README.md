@@ -48,6 +48,8 @@ Then ask in your own words:
 - "Here is a list of earthquakes. Make a globe I can play year by year."
 - "Colour the states of my GeoJSON by sales."
 
+Not sure what you want? Give Claude the table and say "What could I show with this?" It looks at your data, suggests two or three ideas, recommends one and builds a first version.
+
 ## Use it without an agent
 
 You need Node 20 or later.
@@ -58,7 +60,11 @@ npm install
 npm run all
 ```
 
-Open `globe.html`. To use your own data, change the files in `data/` and run `npm run all` again. [SKILL.md](plugin/skills/3d-globe-map/SKILL.md) describes the columns and settings. More samples are in [examples](plugin/skills/3d-globe-map/examples).
+Open `globe.html`. To use your own data, change the files in `data/` and run `npm run all` again. [SKILL.md](plugin/skills/3d-globe-map/SKILL.md) describes the steps, and [references](plugin/skills/3d-globe-map/references) the columns, settings and looks. More samples are in [examples](plugin/skills/3d-globe-map/examples).
+
+## When to use something else
+
+For one city or one country, a flat map is clearer. For driving directions or spatial analysis, use a routing service or QGIS. For an exact ranking, use a bar chart.
 
 ## Limits
 
@@ -76,4 +82,4 @@ The code is under the MIT license, see `LICENSE`.
 
 Yer, rota veya ülke verisini, tarayıcıda açılan etkileşimli bir 3 boyutlu dünyaya çevirir. Ücretsizdir; hesap, API anahtarı veya ücretli harita servisi istemez. Eksik şehir koordinatlarını bulur, deniz rotalarını su üzerinden hesaplar ve yanlış yere düşen noktaları sayfa kurulmadan yakalar. Görünüm sana bağlıdır: istediğin tarzı anlat veya örnek bir görsel göster.
 
-Kurmak için yukarıdaki iki satırı Claude Code'a yaz, sonra isteğini kendi cümlenle söyle: "Bu tablodaki rotaları 3 boyutlu dünyada göster."
+Kurmak için yukarıdaki iki satırı Claude Code'a yaz, sonra isteğini kendi cümlenle söyle: "Bu tablodaki rotaları 3 boyutlu dünyada göster." Ne istediğinden emin değilsen tabloyu ver ve "Bununla ne gösterebilirim?" diye sor.

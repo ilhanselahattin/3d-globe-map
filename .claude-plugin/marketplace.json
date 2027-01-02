@@ -7,7 +7,15 @@
     {
       "name": "globesmith",
       "source": "./plugin",
-      "description": "Interactive 3D globe and world maps from your own data: routes, places, events, countries and regions in one free HTML file, with checked coordinates."
+      "description": "Interactive 3D globe and world map from your own data: routes, flights, offices, events, country and region values. One free HTML file, no API key. Helps you choose what to show.",
+      "category": "design",
+      "keywords": [
+        "3d-globe",
+        "world-map",
+        "route-map",
+        "choropleth",
+        "data-visualization"
+      ]
     }
   ],
   "description": "Free skill for interactive 3D globes and world maps."

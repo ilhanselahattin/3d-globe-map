@@ -7,9 +7,10 @@ The skill `3d-globe-map` finds missing city coordinates, calculates sea routes o
 Install it in Claude Code:
 
 ```
-/plugin install globesmith --marketplace ilhanselahattin/3d-globe-map
+/plugin marketplace add ilhanselahattin/3d-globe-map
+/plugin install globesmith@3d-globe-map
 ```
 
-Ask, for example: "Put our offices and flights on a 3D globe." Node 20 or later is needed to build the page.
+Ask, for example: "Put our offices and flights on a 3D globe." Or only: "Here is my table. What could I show with it?" Node 20 or later is needed to build the page.
 
 Hill shading, and streets if you turn them on, load from the internet. Everything else is in the file.

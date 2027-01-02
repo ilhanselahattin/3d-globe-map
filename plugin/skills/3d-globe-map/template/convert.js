@@ -29,6 +29,11 @@ const data = {
   areas: [...c.list.map(x => ({ id: country(x.country, 'countries'), ...extra(x, c) })), ...g.list.map(x => ({ id: region(x.region || x.id || x.name), ...extra(x, g) }))],
   ...(shape.size ? { regions: [...shape.values()] } : {})
 };
+// A place with one row per year becomes one place with a series. Rows that contradict each other stay, and check.js reports them.
+const groups = new Map(); for (const p of data.points) groups.set(p.id, [...(groups.get(p.id) || []), p]); data.points = [...groups.values()].flatMap(g => {
+  const one = k => new Set(g.map(p => p[k]).filter(v => v != null)).size < 2; if (g.length < 2 || g.some(p => p.year == null) || new Set(g.map(p => p.year)).size < g.length || !['name', 'type', 'country', 'lon', 'lat'].every(one)) return g;
+  g.sort((a, b) => a.year - b.year); return [{ ...Object.assign({}, ...g.map(p => JSON.parse(JSON.stringify(p)))), year: g[0].year, series: g.map(p => ({ year: p.year, value: p.value, text: p.text })) }];
+});
 for (const k of lines.keys()) console.log('WARN  line without a route:', k);
 if (!data.points.length && !data.areas.length) throw new Error('No data: add points, countries or regions');
 fs.writeFileSync('data.json', JSON.stringify(data, null, 1));

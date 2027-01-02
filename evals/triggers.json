@@ -1,0 +1,22 @@
+[
+  {"query": "Put the routes in ports.xlsx on a 3D globe", "should_trigger": true},
+  {"query": "i have a list of our 40 customers with cities and yearly sales, need something cool for the board meeting tmrw, no idea what", "should_trigger": true},
+  {"query": "Here is a csv with origin_country, dest_country and tonnes. What could I show with this?", "should_trigger": true},
+  {"query": "Make my trips from the last ten years into something I can click through on my website", "should_trigger": true},
+  {"query": "Bu tabloda ülkelere göre ihracat rakamları var, bunu etkileyici bir şekilde göstermek istiyorum", "should_trigger": true},
+  {"query": "haz un mapa mundi 3D con nuestras oficinas", "should_trigger": true},
+  {"query": "Show renewable energy share for all countries from 2000 to 2024 so people can play it year by year", "should_trigger": true},
+  {"query": "I need a spinning earth with our flight network, it should look like the picture I attached. We can't pay for Mapbox", "should_trigger": true},
+  {"query": "visualize the earthquakes in quakes.csv (lat, lon, mag, date), worldwide", "should_trigger": true},
+  {"query": "our suppliers are spread over 25 countries and nobody here understands the supply chain, can you make it visible?", "should_trigger": true},
+  {"query": "Draw a map of the bus stops in our town", "should_trigger": false},
+  {"query": "What is the fastest driving route from Lyon to Turin?", "should_trigger": false},
+  {"query": "Make a bar chart of the ten countries with the highest GDP", "should_trigger": false},
+  {"query": "Model a globe on a stand that I can 3D print", "should_trigger": false},
+  {"query": "Clip this parcel layer to the flood zone and calculate the area of each parcel", "should_trigger": false},
+  {"query": "Geocode the addresses in column B and save the file as xlsx", "should_trigger": false},
+  {"query": "Write a React hook that watches the user's location", "should_trigger": false},
+  {"query": "Turn sales_by_country.csv into a pivot table with totals per quarter", "should_trigger": false},
+  {"query": "Make a mind map of the chapters in this book", "should_trigger": false},
+  {"query": "Create an org chart for our global team", "should_trigger": false}
+]

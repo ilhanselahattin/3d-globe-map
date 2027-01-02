@@ -1,7 +1,7 @@
 {
   "name": "globesmith",
-  "version": "2.2.0",
-  "description": "Interactive 3D globe and world maps from your own data: routes, places, events, countries and regions in one free HTML file, with checked coordinates.",
+  "version": "2.3.0",
+  "description": "Interactive 3D globe and world map from your own data: routes, flights, offices, events, country and region values. One free HTML file, no API key. Helps you choose what to show.",
   "author": {
     "name": "ilhanselahattin",
     "url": "https://github.com/ilhanselahattin"
@@ -12,13 +12,20 @@
   "keywords": [
     "3d-globe",
     "world-map",
+    "interactive-map",
     "globe",
-    "map",
-    "routes",
-    "flow-map",
+    "route-map",
+    "flight-map",
+    "shipping-routes",
+    "trade-flows",
+    "supply-chain",
     "choropleth",
+    "country-data",
+    "earthquake-map",
     "data-visualization",
     "maplibre",
-    "geospatial"
+    "geospatial",
+    "csv",
+    "excel"
   ]
 }
